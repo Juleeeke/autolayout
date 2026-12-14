@@ -34,6 +34,7 @@ import { SavedBoardTray } from './components/SavedBoardTray';
 import { SidebarInspector } from './components/SidebarInspector';
 import { ImagePickerModal } from './components/ImagePickerModal';
 import { CampaignKitModal } from './components/CampaignKitModal';
+import { CdrColorStrip } from './components/CdrColorStrip';
 import { DynamicIslandToast } from './components/MotionPrimitives';
 
 const STORAGE_PRESETS_KEY = 'ala_custom_presets_v1';
@@ -130,8 +131,8 @@ function createInitialState(initialArtworks: ArtworkItem[]): AutoLayoutState {
     zoom: 88,
     viewMode: 'single',
     unlockText: false,
-    uiTheme: 'dark',
-    uiAccent: '#34A87E',
+    uiTheme: 'light',
+    uiAccent: '#1B73E8',
 
     geneLocks: {
       structure: false,
@@ -288,7 +289,8 @@ export const App: React.FC = () => {
   const [contactSeedBatch, setContactSeedBatch] = useState(1);
 
   const [activeTab, setActiveTab] = useState<RightPanelTab>('presets');
-  const [showRulers, setShowRulers] = useState(true);
+  const [showRulers, setShowRulers] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(true);
 
   const state = history[historyIdx];
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
@@ -809,11 +811,13 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* 1. Desktop Menu Bar + Document Tab */}
+      {/* 1. macOS CorelDRAW Title & Menu Bar */}
       <MenuBar
         state={state}
         showRulers={showRulers}
+        inspectorOpen={inspectorOpen}
         onToggleRulers={() => setShowRulers((v) => !v)}
+        onToggleInspector={() => setInspectorOpen((v) => !v)}
         onDraw={handleDraw}
         onUndo={handleUndo}
         onRedo={handleRedo}
@@ -834,23 +838,36 @@ export const App: React.FC = () => {
         onPatchState={patchState}
       />
 
-      {/* 2. PS/AI/CDR Context Control Strip */}
+      {/* 2. CorelDRAW Standard Icon Toolbar + Property Bar */}
       <TopToolbar
         state={state}
+        showRulers={showRulers}
+        inspectorOpen={inspectorOpen}
+        canUndo={historyIdx > 0}
+        canRedo={historyIdx < history.length - 1}
+        onDraw={handleDraw}
+        onShakeFonts={handleShakeFonts}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
         onPatchState={patchState}
         onSwitchViewMode={handleSwitchViewMode}
+        onToggleRulers={() => setShowRulers((v) => !v)}
+        onToggleInspector={() => setInspectorOpen((v) => !v)}
         onOpenKit={() => setKitModalOpen(true)}
         onExportPng={handleExportPng}
       />
 
-      {/* 3. Main 3-Column Desktop Workstation: Left Tool Dock | Center Pasteboard | Right Panel Bay */}
+      {/* 3. CorelDRAW Workstation: Left Tool Rail | White Drafting Pasteboard | Collapsible Inspector | Far-Right Color Dock */}
       <div className="suite-workspace">
         <LeftToolDock
           state={state}
           palette={layout.palette}
           showRulers={showRulers}
           activeTab={activeTab}
-          onSetActiveTab={setActiveTab}
+          onSetActiveTab={(tab) => {
+            setActiveTab(tab);
+            setInspectorOpen(true);
+          }}
           onPatchState={patchState}
           onShakeFonts={handleShakeFonts}
           onOpenImageModal={() => setImageModalOpen(true)}
@@ -886,38 +903,43 @@ export const App: React.FC = () => {
           <DynamicIslandToast message={toast} />
         </main>
 
-        <SidebarInspector
-          state={state}
-          activeTab={activeTab}
-          onSetActiveTab={setActiveTab}
-          presets={allPresets}
-          customFonts={customFonts}
-          canUndo={historyIdx > 0}
-          canRedo={historyIdx < history.length - 1}
-          historyIndex={historyIdx}
-          historyLength={history.length}
-          onDraw={handleDraw}
-          onShakeFonts={handleShakeFonts}
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onSelectPreset={handleSelectPreset}
-          onSavePreset={handleSavePreset}
-          onUpdatePreset={handleUpdatePreset}
-          onDeleteCustomPreset={handleDeleteCustomPreset}
-          onPatchState={patchState}
-          onPatchFontRole={handlePatchFontRole}
-          onTriggerLocalFont={() => fontInputRef.current?.click()}
-          onOpenImageModal={() => setImageModalOpen(true)}
-          onExportSvg={handleExportSvg}
-          onResetTextOverrides={() => {
-            patchState({ textOverrides: {} });
-            setSelectedBlockId(null);
-            showToast('Reset manual text edits');
-          }}
-        />
+        {inspectorOpen && (
+          <SidebarInspector
+            state={state}
+            activeTab={activeTab}
+            onSetActiveTab={setActiveTab}
+            presets={allPresets}
+            customFonts={customFonts}
+            canUndo={historyIdx > 0}
+            canRedo={historyIdx < history.length - 1}
+            historyIndex={historyIdx}
+            historyLength={history.length}
+            onDraw={handleDraw}
+            onShakeFonts={handleShakeFonts}
+            onUndo={handleUndo}
+            onRedo={handleRedo}
+            onSelectPreset={handleSelectPreset}
+            onSavePreset={handleSavePreset}
+            onUpdatePreset={handleUpdatePreset}
+            onDeleteCustomPreset={handleDeleteCustomPreset}
+            onPatchState={patchState}
+            onPatchFontRole={handlePatchFontRole}
+            onTriggerLocalFont={() => fontInputRef.current?.click()}
+            onOpenImageModal={() => setImageModalOpen(true)}
+            onExportSvg={handleExportSvg}
+            onResetTextOverrides={() => {
+              patchState({ textOverrides: {} });
+              setSelectedBlockId(null);
+              showToast('Reset manual text edits');
+            }}
+          />
+        )}
+
+        {/* Signature Far-Right CorelDRAW Vertical Color Swatch Dock */}
+        <CdrColorStrip state={state} onPatchState={patchState} />
       </div>
 
-      {/* 4. Bottom Status Bar + Keep & Remix Dock */}
+      {/* 4. Bottom CorelDRAW Page Tab Bar */}
       <SavedBoardTray
         cards={savedCards}
         zoom={state.zoom}
@@ -925,7 +947,13 @@ export const App: React.FC = () => {
         height={layout.height}
         seed={state.seed}
         photoGuardActive={layout.photoGuardActive}
-        onZoomChange={(z) => patchState({ zoom: z })}
+        canUndo={historyIdx > 0}
+        canRedo={historyIdx < history.length - 1}
+        historyIndex={historyIdx}
+        historyLength={history.length}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onDraw={handleDraw}
         onKeepCurrent={() => handleKeepCard(state)}
         onRestoreCard={handleRestoreCard}
         onRemixCard={handleRemixCard}

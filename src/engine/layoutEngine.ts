@@ -779,21 +779,16 @@ export function generateLayout(
 
   const computeReadabilityGuard = (x: number, y: number, w: number, h: number) => {
     if (!exposedPhoto || !saliencyMap) return {};
-    // Check if block overlaps imageFrame or slices
-    const overlapsImg =
-      (imageFrame &&
-        x < imageFrame.x + imageFrame.w &&
-        x + w > imageFrame.x &&
-        y < imageFrame.y + imageFrame.h &&
-        y + h > imageFrame.y) ||
-      imageSlices.some(
-        (s) =>
-          x < s.destRect.x + s.destRect.w &&
-          x + w > s.destRect.x &&
-          y < s.destRect.y + s.destRect.h &&
-          y + h > s.destRect.y
-      );
-    if (!overlapsImg) return {};
+    const overlapRatio = (r: LayoutRect) => {
+      const ox = Math.max(0, Math.min(x + w, r.x + r.w) - Math.max(x, r.x));
+      const oy = Math.max(0, Math.min(y + h, r.y + r.h) - Math.max(y, r.y));
+      return (ox * oy) / Math.max(1, w * h);
+    };
+    const maxOverlap = Math.max(
+      imageFrame ? overlapRatio(imageFrame) : 0,
+      ...imageSlices.map((s) => overlapRatio(s.destRect))
+    );
+    if (maxOverlap < 0.42) return {};
 
     const sample = sampleRegionSaliency(saliencyMap, x / width, y / height, w / width, h / height);
     const darkUnderlying = sample.luminance < 0.46;
