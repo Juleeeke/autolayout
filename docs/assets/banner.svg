@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <pattern id="draft-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#E5E8EE" stroke-width="1"/>
+    </pattern>
+    <pattern id="dot-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#CFD5DF"/>
+    </pattern>
+  </defs>
+
+  <!-- Crisp Drafting Paper Background -->
+  <rect width="1200" height="320" rx="16" fill="#FAFBFD"/>
+  <rect width="1200" height="320" rx="16" fill="url(#draft-grid)"/>
+  <rect x="740" y="36" width="416" height="248" fill="url(#dot-grid)" opacity="0.7"/>
+
+  <!-- Subtle Mathematical Construction Arcs -->
+  <g fill="none" stroke="#1B73E8" stroke-opacity="0.14" stroke-width="1.2">
+    <circle cx="948" cy="160" r="118"/>
+    <circle cx="948" cy="160" r="73" stroke-dasharray="4 4"/>
+    <path d="M 740 248 Q 920 40 1156 120"/>
+    <line x1="740" y1="160" x2="1156" y2="160"/>
+    <line x1="948" y1="36" x2="948" y2="284"/>
+  </g>
+
+  <!-- Crosshair Registration Marks -->
+  <g stroke="#8E96A4" stroke-width="1">
+    <line x1="36" y1="44" x2="52" y2="44"/><line x1="44" y1="36" x2="44" y2="52"/>
+    <line x1="1148" y1="44" x2="1164" y2="44"/><line x1="1156" y1="36" x2="1156" y2="52"/>
+    <line x1="36" y1="276" x2="52" y2="276"/><line x1="44" y1="268" x2="44" y2="284"/>
+    <line x1="1148" y1="276" x2="1164" y2="276"/><line x1="1156" y1="268" x2="1156" y2="284"/>
+  </g>
+
+  <!-- App Tile Badge -->
+  <rect x="84" y="64" width="66" height="66" rx="14" fill="#1B73E8"/>
+  <text x="117" y="109" text-anchor="middle" font-family="Outfit, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="30" letter-spacing="-1.5" fill="#FFFFFF">ala</text>
+
+  <!-- Main Wordmark & Tagline -->
+  <text x="172" y="114" font-family="Outfit, -apple-system, BlinkMacSystemFont, sans-serif" font-weight="800" font-size="68" letter-spacing="-3" fill="#181C24">ala<tspan fill="#1B73E8">.</tspan></text>
+  <text x="86" y="176" font-family="Outfit, 'Noto Sans SC', -apple-system, sans-serif" font-weight="600" font-size="22" fill="#2A303C">Finding Chance in Structure · 在结构中发现偶然</text>
+  <text x="86" y="212" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13.5" fill="#636B78">Generative Editorial Layout Studio · Lock &amp; Mutate · Vertical CJK · Campaign Kit</text>
+
+  <!-- Feature Micro-Pills -->
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" font-weight="500">
+    <rect x="86" y="238" width="112" height="28" rx="6" fill="#FFFFFF" stroke="#D2D7E0"/>
+    <text x="142" y="256" text-anchor="middle" fill="#1B73E8">5 Gene Locks</text>
+
+    <rect x="208" y="238" width="128" height="28" rx="6" fill="#FFFFFF" stroke="#D2D7E0"/>
+    <text x="272" y="256" text-anchor="middle" fill="#2A303C">1× / 4× / 9× Grid</text>
+
+    <rect x="346" y="238" width="118" height="28" rx="6" fill="#FFFFFF" stroke="#D2D7E0"/>
+    <text x="405" y="256" text-anchor="middle" fill="#2A303C">Photo Guard</text>
+
+    <rect x="474" y="238" width="126" height="28" rx="6" fill="#FFFFFF" stroke="#D2D7E0"/>
+    <text x="537" y="256" text-anchor="middle" fill="#2A303C">72 EN/ZH Presets</text>
+  </g>
+
+  <!-- Stylized Mini Poster Wireframe on Right -->
+  <g transform="translate(868, 62)">
+    <rect width="160" height="196" rx="4" fill="#FFFFFF" stroke="#C5CBD6" stroke-width="1.2"/>
+    <rect x="14" y="14" width="132" height="168" fill="#EEF2F8"/>
+    <rect x="14" y="110" width="76" height="72" fill="#1B73E8" opacity="0.16"/>
+    <rect x="24" y="34" width="78" height="10" rx="2" fill="#181C24"/>
+    <rect x="24" y="50" width="58" height="10" rx="2" fill="#181C24"/>
+    <rect x="24" y="68" width="44" height="4" rx="1" fill="#1B73E8"/>
+    <rect x="24" y="80" width="84" height="3" rx="1" fill="#7D8594"/>
+    <rect x="24" y="88" width="66" height="3" rx="1" fill="#7D8594"/>
+    <circle cx="128" cy="162" r="10" fill="none" stroke="#B84A39" stroke-width="1.5"/>
+    <text x="128" y="166" text-anchor="middle" font-family="'Noto Serif SC', serif" font-size="10" fill="#B84A39">格</text>
+  </g>
+
+  <!-- Outer Frame -->
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="15.5" fill="none" stroke="#D5DAE2"/>
+</svg>
