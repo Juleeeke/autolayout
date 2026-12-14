@@ -25,7 +25,9 @@ import { loadLocalFontFile } from './utils/fontLoader';
 import { SeededRNG } from './utils/prng';
 import { analyzePhotoSaliency } from './utils/saliency';
 import { decodeStateFromHash, encodeStateToHash } from './utils/shareLink';
+import { MenuBar } from './components/MenuBar';
 import { TopToolbar } from './components/TopToolbar';
+import { LeftToolDock, RightPanelTab } from './components/LeftToolDock';
 import { PosterCanvas } from './components/PosterCanvas';
 import { ContactSheetGrid } from './components/ContactSheetGrid';
 import { SavedBoardTray } from './components/SavedBoardTray';
@@ -33,8 +35,8 @@ import { SidebarInspector } from './components/SidebarInspector';
 import { ImagePickerModal } from './components/ImagePickerModal';
 import { CampaignKitModal } from './components/CampaignKitModal';
 
-const STORAGE_PRESETS_KEY = 'autolayout_custom_presets_v1';
-const STORAGE_SAVED_KEY = 'autolayout_saved_cards_v1';
+const STORAGE_PRESETS_KEY = 'ala_custom_presets_v1';
+const STORAGE_SAVED_KEY = 'ala_saved_cards_v1';
 
 function loadJsonArray<T>(key: string): T[] {
   try {
@@ -183,7 +185,7 @@ function createInitialState(initialArtworks: ArtworkItem[]): AutoLayoutState {
     fontsInvolved: 2,
     textLibrary: 'modern-en',
     customCopyLines:
-      '在结构中\n发现偶然\nStructure Meets Chance\n每一次开始，都值得被留白\nAutoLayout 1.0',
+      '在结构中\n发现偶然\nStructure Meets Chance\n每一次开始，都值得被留白\nala Studio 1.0',
     activeFontRole: 'display',
     fontEditLang: 'en',
     fontRoles: {
@@ -237,7 +239,6 @@ function createInitialState(initialArtworks: ArtworkItem[]): AutoLayoutState {
     textOverrides: {},
   };
 
-  // Restore shareable Seed URL hash if present
   const hashPatch = decodeStateFromHash(window.location.hash);
   if (hashPatch) {
     const merged = { ...base, ...hashPatch };
@@ -285,6 +286,9 @@ export const App: React.FC = () => {
   const [historyIdx, setHistoryIdx] = useState(0);
   const [contactSeedBatch, setContactSeedBatch] = useState(1);
 
+  const [activeTab, setActiveTab] = useState<RightPanelTab>('presets');
+  const [showRulers, setShowRulers] = useState(true);
+
   const state = history[historyIdx];
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [imageModalOpen, setImageModalOpen] = useState(false);
@@ -292,6 +296,7 @@ export const App: React.FC = () => {
   const [saliencyMap, setSaliencyMap] = useState<PhotoSaliencyMap | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
+  const fontInputRef = useRef<HTMLInputElement>(null);
 
   const allPresets = useMemo(
     () => [...ENGLISH_PRESETS, ...CHINESE_PRESETS, ...customPresets],
@@ -332,7 +337,6 @@ export const App: React.FC = () => {
     return artworks.find((a) => a.id === state.activeArtworkId)?.dataUrl ?? null;
   }, [artworks, state.activeArtworkId, state.customImageUrl]);
 
-  // Analyze active image saliency whenever image changes
   useEffect(() => {
     let cancelled = false;
     if (!activeImageUrl) {
@@ -349,7 +353,6 @@ export const App: React.FC = () => {
 
   const layout = useMemo(() => generateLayout(state, saliencyMap), [saliencyMap, state]);
 
-  // Multi-card Contact Sheet variants obeying active Gene Locks
   const contactVariants = useMemo(() => {
     if (state.viewMode === 'single') return [];
     const count = state.viewMode === 'grid-9' ? 9 : 4;
@@ -486,16 +489,16 @@ export const App: React.FC = () => {
         id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         savedAt: Date.now(),
         label: presetName,
-        snapshot: { ...cardState, customImageUrl: null }, // avoid huge base64 quota overflow in localStorage
+        snapshot: { ...cardState, customImageUrl: null },
       };
       const next = [entry, ...savedCards].slice(0, 16);
       setSavedCards(next);
       try {
         localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(next));
       } catch {
-        // ignore quota errors
+        // ignore
       }
-      showToast(`Pinned "${presetName}" (#${cardState.seed}) to Inspiration Board`);
+      showToast(`Pinned "${presetName}" (#${cardState.seed}) to Keep tray`);
     },
     [allPresets, savedCards, showToast]
   );
@@ -508,7 +511,6 @@ export const App: React.FC = () => {
     [pushSnapshot, showToast]
   );
 
-  // Gene Remix: fuse Pinned Card's Structure + Current Card's Palette & Fonts!
   const handleRemixCard = useCallback(
     (card: SavedCard) => {
       const remixed: AutoLayoutState = {
@@ -523,7 +525,7 @@ export const App: React.FC = () => {
         textOverrides: {},
       };
       pushSnapshot(remixed);
-      showToast(`Remixed "${card.label}" structure × current palette & type`);
+      showToast(`Remixed "${card.label}" skeleton × current tone & type`);
     },
     [pushSnapshot, showToast, state]
   );
@@ -627,9 +629,10 @@ export const App: React.FC = () => {
         const entry = await loadLocalFontFile(file);
         setCustomFonts((prev) => [entry, ...prev]);
         handlePatchFontRole(state.activeFontRole, { fontFamily: entry.family });
+        setActiveTab('type');
         showToast(`Loaded local font "${entry.label}"`);
       } catch {
-        showToast('Failed to load font file (use .ttf / .otf / .woff2)');
+        showToast('Failed to load font file (.ttf / .otf / .woff2)');
       }
     },
     [handlePatchFontRole, showToast, state.activeFontRole]
@@ -659,7 +662,7 @@ export const App: React.FC = () => {
           extractedColors: colors,
           layers: { ...state.layers, image: true },
         });
-        showToast('Image loaded · 5 colors extracted & Photo Guard active');
+        showToast('Image placed · 5 colors extracted & Photo Guard active');
       };
       reader.readAsDataURL(file);
     },
@@ -682,12 +685,11 @@ export const App: React.FC = () => {
   const handleShareLink = useCallback(async () => {
     const hash = encodeStateToHash(state);
     window.history.replaceState(null, '', hash);
-    const fullUrl = window.location.href;
     try {
-      await navigator.clipboard.writeText(fullUrl);
-      showToast('Shareable Seed URL copied to clipboard');
+      await navigator.clipboard.writeText(window.location.href);
+      showToast('Shareable ala Seed URL copied to clipboard');
     } catch {
-      showToast('Updated URL hash with shareable Seed');
+      showToast('Updated URL hash with shareable ala Seed');
     }
   }, [showToast, state]);
 
@@ -702,12 +704,12 @@ export const App: React.FC = () => {
   const handleExportPng = useCallback(async () => {
     showToast('Rendering 2× high-res PNG...');
     await exportPosterPng(state, layout, activeImageUrl, 2);
-    showToast('Exported AutoLayout PNG (2×)');
+    showToast('Exported ala PNG (2×)');
   }, [activeImageUrl, layout, showToast, state]);
 
   const handleExportSvg = useCallback(() => {
     exportPosterSvg(state, layout, activeImageUrl);
-    showToast('Exported AutoLayout Vector SVG');
+    showToast('Exported ala Vector SVG');
   }, [activeImageUrl, layout, showToast, state]);
 
   const handleUndo = useCallback(() => {
@@ -718,7 +720,7 @@ export const App: React.FC = () => {
     setHistoryIdx((i) => Math.min(history.length - 1, i + 1));
   }, [history.length]);
 
-  // Global Studio Keyboard Shortcuts
+  // PS / AI / CDR Studio Keyboard Shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -730,22 +732,40 @@ export const App: React.FC = () => {
           target.isContentEditable);
       if (isEditing) return;
 
+      const k = e.key.toLowerCase();
       if (e.code === 'Space') {
         e.preventDefault();
         handleDraw();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      } else if ((e.metaKey || e.ctrlKey) && k === 'z') {
         e.preventDefault();
         if (e.shiftKey) handleRedo();
         else handleUndo();
-      } else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) {
+      } else if (k === 's' && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         handleShakeFonts();
-      } else if (e.key.toLowerCase() === 'k' && !e.metaKey && !e.ctrlKey) {
+      } else if (k === 'k' && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         handleKeepCard(state);
-      } else if (e.key.toLowerCase() === 'e' && !e.metaKey && !e.ctrlKey) {
+      } else if (k === 'e' && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         handleExportPng();
+      } else if (k === 'v' && !e.metaKey && !e.ctrlKey) {
+        patchState({ unlockText: !state.unlockText, viewMode: 'single' });
+      } else if (k === 't' && !e.metaKey && !e.ctrlKey) {
+        setActiveTab('type');
+        patchState({ unlockText: true, viewMode: 'single' });
+      } else if (k === 'g' && !e.metaKey && !e.ctrlKey) {
+        setActiveTab('layers');
+      } else if (k === 'c' && !e.metaKey && !e.ctrlKey) {
+        patchState({ randomSlice: !state.randomSlice });
+      } else if (k === 'i' && !e.metaKey && !e.ctrlKey) {
+        setImageModalOpen(true);
+      } else if (k === 'x' && !e.metaKey && !e.ctrlKey) {
+        patchState({ experimentMode: !state.experimentMode });
+      } else if (k === 'p' && !e.metaKey && !e.ctrlKey) {
+        patchState({ smartPhotoGuard: !state.smartPhotoGuard });
+      } else if (k === 'r' && !e.metaKey && !e.ctrlKey) {
+        setShowRulers((v) => !v);
       } else if (e.key === '1') {
         handleSwitchViewMode('single');
       } else if (e.key === '2') {
@@ -764,30 +784,83 @@ export const App: React.FC = () => {
     handleShakeFonts,
     handleSwitchViewMode,
     handleUndo,
+    patchState,
     state,
   ]);
 
   return (
     <div
-      className={`autolayout-app theme-${state.uiTheme}`}
+      className={`ala-suite theme-${state.uiTheme}`}
       style={{ '--accent': state.uiAccent } as React.CSSProperties}
     >
-      <div className="al-main-column">
-        <TopToolbar
+      {/* Hidden Global Local Font File Input */}
+      <input
+        ref={fontInputRef}
+        type="file"
+        accept=".ttf,.otf,.woff,.woff2"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleUploadLocalFont(f);
+          e.target.value = '';
+        }}
+      />
+
+      {/* 1. Desktop Menu Bar + Document Tab */}
+      <MenuBar
+        state={state}
+        showRulers={showRulers}
+        onToggleRulers={() => setShowRulers((v) => !v)}
+        onDraw={handleDraw}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onShakeFonts={handleShakeFonts}
+        onKeepCurrent={() => handleKeepCard(state)}
+        onResetTextOverrides={() => {
+          patchState({ textOverrides: {} });
+          setSelectedBlockId(null);
+          showToast('Reset manual text edits');
+        }}
+        onOpenImageModal={() => setImageModalOpen(true)}
+        onOpenKit={() => setKitModalOpen(true)}
+        onTriggerLocalFont={() => fontInputRef.current?.click()}
+        onExportPng={handleExportPng}
+        onExportSvg={handleExportSvg}
+        onShareLink={handleShareLink}
+        onSwitchViewMode={handleSwitchViewMode}
+        onPatchState={patchState}
+      />
+
+      {/* 2. PS/AI/CDR Context Control Strip */}
+      <TopToolbar
+        state={state}
+        onPatchState={patchState}
+        onSwitchViewMode={handleSwitchViewMode}
+        onOpenKit={() => setKitModalOpen(true)}
+        onExportPng={handleExportPng}
+      />
+
+      {/* 3. Main 3-Column Desktop Workstation: Left Tool Dock | Center Pasteboard | Right Panel Bay */}
+      <div className="suite-workspace">
+        <LeftToolDock
           state={state}
+          palette={layout.palette}
+          showRulers={showRulers}
+          activeTab={activeTab}
+          onSetActiveTab={setActiveTab}
           onPatchState={patchState}
-          onSwitchViewMode={handleSwitchViewMode}
-          onOpenKit={() => setKitModalOpen(true)}
-          onShareLink={handleShareLink}
-          onExportPng={handleExportPng}
+          onShakeFonts={handleShakeFonts}
+          onOpenImageModal={() => setImageModalOpen(true)}
+          onToggleRulers={() => setShowRulers((v) => !v)}
         />
 
-        <div className="stage-shell">
+        <main className="suite-center-stage">
           {state.viewMode === 'single' ? (
             <PosterCanvas
               state={state}
               layout={layout}
               imageUrl={activeImageUrl}
+              showRulers={showRulers}
               selectedBlockId={selectedBlockId}
               onSelectBlock={setSelectedBlockId}
               onUpdateTextOverride={handleUpdateTextOverride}
@@ -801,72 +874,59 @@ export const App: React.FC = () => {
               saliencyMap={saliencyMap}
               onPromoteVariant={(variant) => {
                 pushSnapshot({ ...variant, viewMode: 'single' });
-                showToast(`Opened Seed #${variant.seed} in Single Studio`);
+                showToast(`Opened Seed #${variant.seed} in Single Artboard`);
               }}
               onPinVariant={handleKeepCard}
             />
           )}
 
           {toast && <div className="al-toast">{toast}</div>}
+        </main>
 
-          {state.viewMode === 'single' && (
-            <div className="stage-status-bar">
-              <span>Seed #{state.seed}</span>
-              {layout.photoGuardActive && (
-                <>
-                  <span>·</span>
-                  <span className="status-accent">Photo Guard</span>
-                </>
-              )}
-              <span>·</span>
-              <span>Space 抽卡</span>
-              <span>·</span>
-              <span>1/2/3 多宫格</span>
-              <span>·</span>
-              <span>K 收藏</span>
-              <span>·</span>
-              <span>E 导出</span>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom Inspiration Board (Keep & Remix Tray) */}
-        <SavedBoardTray
-          cards={savedCards}
-          onKeepCurrent={() => handleKeepCard(state)}
-          onRestoreCard={handleRestoreCard}
-          onRemixCard={handleRemixCard}
-          onDeleteCard={handleDeleteSavedCard}
+        <SidebarInspector
+          state={state}
+          activeTab={activeTab}
+          onSetActiveTab={setActiveTab}
+          presets={allPresets}
+          customFonts={customFonts}
+          canUndo={historyIdx > 0}
+          canRedo={historyIdx < history.length - 1}
+          historyIndex={historyIdx}
+          historyLength={history.length}
+          onDraw={handleDraw}
+          onShakeFonts={handleShakeFonts}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          onSelectPreset={handleSelectPreset}
+          onSavePreset={handleSavePreset}
+          onUpdatePreset={handleUpdatePreset}
+          onDeleteCustomPreset={handleDeleteCustomPreset}
+          onPatchState={patchState}
+          onPatchFontRole={handlePatchFontRole}
+          onTriggerLocalFont={() => fontInputRef.current?.click()}
+          onOpenImageModal={() => setImageModalOpen(true)}
+          onExportSvg={handleExportSvg}
+          onResetTextOverrides={() => {
+            patchState({ textOverrides: {} });
+            setSelectedBlockId(null);
+            showToast('Reset manual text edits');
+          }}
         />
       </div>
 
-      <SidebarInspector
-        state={state}
-        presets={allPresets}
-        customFonts={customFonts}
-        canUndo={historyIdx > 0}
-        canRedo={historyIdx < history.length - 1}
-        historyIndex={historyIdx}
-        historyLength={history.length}
-        onDraw={handleDraw}
-        onShakeFonts={handleShakeFonts}
-        onUndo={handleUndo}
-        onRedo={handleRedo}
-        onSelectPreset={handleSelectPreset}
-        onSavePreset={handleSavePreset}
-        onUpdatePreset={handleUpdatePreset}
-        onDeleteCustomPreset={handleDeleteCustomPreset}
-        onPatchState={patchState}
-        onPatchFontRole={handlePatchFontRole}
-        onUploadLocalFont={handleUploadLocalFont}
-        onOpenImageModal={() => setImageModalOpen(true)}
-        onExportPng={handleExportPng}
-        onExportSvg={handleExportSvg}
-        onResetTextOverrides={() => {
-          patchState({ textOverrides: {} });
-          setSelectedBlockId(null);
-          showToast('Reset manual text edits');
-        }}
+      {/* 4. Bottom Status Bar + Keep & Remix Dock */}
+      <SavedBoardTray
+        cards={savedCards}
+        zoom={state.zoom}
+        width={layout.width}
+        height={layout.height}
+        seed={state.seed}
+        photoGuardActive={layout.photoGuardActive}
+        onZoomChange={(z) => patchState({ zoom: z })}
+        onKeepCurrent={() => handleKeepCard(state)}
+        onRestoreCard={handleRestoreCard}
+        onRemixCard={handleRemixCard}
+        onDeleteCard={handleDeleteSavedCard}
       />
 
       <ImagePickerModal

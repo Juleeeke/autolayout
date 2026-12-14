@@ -935,7 +935,7 @@ export function generateLayout(
       size: decorSize,
       color: state.colorMode === 'experiment' ? palette.accent : palette.ink,
       opacity: 0.85,
-      label: topKind === 'serendipity-badge' ? 'AUTOLAYOUT' : undefined,
+      label: topKind === 'serendipity-badge' ? 'ALA STUDIO' : undefined,
     });
 
     decors.push({
@@ -961,7 +961,7 @@ export function generateLayout(
             ? '格'
             : '印'
           : botKind === 'signature'
-          ? 'AutoLayout Studio'
+          ? 'ala studio'
           : undefined,
     });
   }

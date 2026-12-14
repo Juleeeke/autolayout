@@ -4,24 +4,17 @@ import {
   Grid2x2,
   Grid3x3,
   Layers,
-  Link2,
   Lock,
-  Minus,
-  Moon,
-  Plus,
   Square,
-  Sun,
   Unlock,
 } from 'lucide-react';
-import { AspectRatioKey, AutoLayoutState, ViewMode } from '../types/autolayout';
-import { UI_ACCENT_DOTS } from '../data/presets';
+import { AspectRatioKey, AutoLayoutState, GridMode, ViewMode } from '../types/autolayout';
 
 interface TopToolbarProps {
   state: AutoLayoutState;
   onPatchState: (patch: Partial<AutoLayoutState>) => void;
   onSwitchViewMode: (mode: ViewMode) => void;
   onOpenKit: () => void;
-  onShareLink: () => void;
   onExportPng: () => void;
 }
 
@@ -32,26 +25,20 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   onPatchState,
   onSwitchViewMode,
   onOpenKit,
-  onShareLink,
   onExportPng,
 }) => {
   const [showCustomRatio, setShowCustomRatio] = useState(false);
 
-  const stepZoom = (delta: number) => {
-    const next = Math.max(40, Math.min(160, state.zoom + delta));
-    onPatchState({ zoom: next });
-  };
-
   return (
-    <header className="top-toolbar">
+    <header className="control-strip">
       <div className="toolbar-left">
-        {/* View Mode: Single / 4-Up / 9-Up Contact Sheet */}
-        <div className="view-mode-group" title="Single / 4-Up / 9-Up Contact Sheet">
+        {/* View Mode: 1x / 4x / 9x */}
+        <div className="view-mode-group" title="Artboard View Mode">
           <button
             type="button"
             className={`vm-btn ${state.viewMode === 'single' ? 'active' : ''}`}
             onClick={() => onSwitchViewMode('single')}
-            title="Single Canvas (1)"
+            title="Single Artboard (1)"
           >
             <Square size={11} />
             <span>1×</span>
@@ -78,28 +65,9 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <span className="tb-divider" />
 
-        {/* Zoom Controls */}
-        <div className="zoom-group">
-          <button type="button" className="tb-icon-btn" onClick={() => stepZoom(-10)} title="Zoom out">
-            <Minus size={12} />
-          </button>
-          <button
-            type="button"
-            className="zoom-readout"
-            onClick={() => onPatchState({ zoom: 88 })}
-            title="Reset zoom"
-          >
-            {state.zoom}%
-          </button>
-          <button type="button" className="tb-icon-btn" onClick={() => stepZoom(10)} title="Zoom in">
-            <Plus size={12} />
-          </button>
-        </div>
-
-        <span className="tb-divider" />
-
-        {/* Canvas Aspect Ratio Selector */}
+        {/* Artboard Ratio Selector */}
         <div className="ratio-group">
+          <span className="strip-label">Artboard</span>
           {RATIOS.map((r) => (
             <button
               key={r}
@@ -118,7 +86,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
               type="button"
               className={`ratio-pill plus ${state.aspectRatio === 'custom' ? 'active' : ''}`}
               onClick={() => setShowCustomRatio((v) => !v)}
-              title="Custom aspect ratio"
+              title="Custom artboard ratio"
             >
               +
             </button>
@@ -165,14 +133,57 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <span className="tb-divider" />
 
-        {/* Unlock Text Direct Editing Toggle */}
+        {/* Quick Grid Structure Property Bar */}
+        <div className="strip-seg-group">
+          <span className="strip-label">Grid</span>
+          {(
+            [
+              { id: 'orthogonal', label: 'Ortho' },
+              { id: 'non-orthogonal', label: 'Non-O' },
+              { id: 'math-curve', label: 'Curve' },
+            ] as Array<{ id: GridMode; label: string }>
+          ).map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              className={`strip-pill ${state.gridMode === g.id ? 'active' : ''}`}
+              onClick={() => onPatchState({ gridMode: g.id })}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+
+        <span className="tb-divider" />
+
+        {/* Quick Writing Direction */}
+        <div className="strip-seg-group">
+          <button
+            type="button"
+            className={`strip-pill ${state.writingDirection === 'horizontal' ? 'active' : ''}`}
+            onClick={() => onPatchState({ writingDirection: 'horizontal' })}
+          >
+            横排
+          </button>
+          <button
+            type="button"
+            className={`strip-pill ${state.writingDirection === 'vertical' ? 'active' : ''}`}
+            onClick={() => onPatchState({ writingDirection: 'vertical' })}
+          >
+            竖排
+          </button>
+        </div>
+
+        <span className="tb-divider" />
+
+        {/* Direct Text Edit */}
         <button
           type="button"
           className={`unlock-btn ${state.unlockText ? 'active' : ''}`}
           onClick={() => onPatchState({ unlockText: !state.unlockText, viewMode: 'single' })}
-          title="Unlock direct text editing & drag positioning on canvas"
+          title="Unlock direct text editing & dragging (V)"
         >
-          {state.unlockText ? <Unlock size={12} /> : <Lock size={12} />}
+          {state.unlockText ? <Unlock size={11} /> : <Lock size={11} />}
           <span>{state.unlockText ? 'Unlocked' : 'Unlock text'}</span>
         </button>
       </div>
@@ -181,44 +192,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         <button
           type="button"
           className="theme-btn"
-          onClick={() =>
-            onPatchState({ uiTheme: state.uiTheme === 'dark' ? 'light' : 'dark' })
-          }
-          title="Toggle studio theme"
-        >
-          {state.uiTheme === 'dark' ? <Moon size={12} /> : <Sun size={12} />}
-        </button>
-
-        <div className="accent-dots">
-          {UI_ACCENT_DOTS.map((dot) => (
-            <button
-              key={dot.id}
-              type="button"
-              className={`accent-dot ${state.uiAccent === dot.hex ? 'active' : ''}`}
-              style={{ backgroundColor: dot.hex }}
-              onClick={() => onPatchState({ uiAccent: dot.hex })}
-              title={dot.label}
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="theme-btn"
-          onClick={onShareLink}
-          title="Copy shareable Seed URL"
-        >
-          <Link2 size={12} />
-          <span>Share</span>
-        </button>
-
-        <button
-          type="button"
-          className="theme-btn"
           onClick={onOpenKit}
-          title="Campaign Kit: adaptive multi-ratio export"
+          title="Campaign Kit: multi-ratio batch export"
         >
-          <Layers size={12} />
+          <Layers size={11} />
           <span>Kit</span>
         </button>
 
@@ -228,7 +205,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           onClick={onExportPng}
           title="Export high-res 2x PNG (E)"
         >
-          <Download size={12} />
+          <Download size={11} />
           <span>Export</span>
         </button>
       </div>

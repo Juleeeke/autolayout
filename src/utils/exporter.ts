@@ -118,14 +118,14 @@ function drawDecorCanvas(ctx: CanvasRenderingContext2D, d: LayoutDecor) {
     ctx.font = `italic 400 ${Math.round(d.size * 0.66)}px "Alex Brush", "Cormorant Garamond", cursive`;
     ctx.textAlign = d.x > 420 ? 'right' : 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(d.label || 'AutoLayout Studio', d.x, d.y + d.size * 0.7);
+    ctx.fillText(d.label || 'ala studio', d.x, d.y + d.size * 0.7);
   } else {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.font = `400 7.5px "IBM Plex Mono", monospace`;
     ctx.fillText('STRUCTURE MEETS CHANCE', d.x, d.y + 10);
     ctx.font = `400 18px "Bebas Neue", "Oswald", sans-serif`;
-    ctx.fillText(d.label || 'AUTOLAYOUT', d.x, d.y + 28);
+    ctx.fillText(d.label || 'ALA STUDIO', d.x, d.y + 28);
     ctx.font = `400 7.5px "IBM Plex Mono", monospace`;
     ctx.fillText('Edition · 1.0', d.x, d.y + 39);
   }
@@ -522,7 +522,7 @@ export async function exportPosterPng(
   }
 
   const link = document.createElement('a');
-  link.download = `AutoLayout-${state.aspectRatio.replace(':', 'x')}-${state.seed}.png`;
+  link.download = `ala-${state.aspectRatio.replace(':', 'x')}-${state.seed}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
@@ -630,7 +630,7 @@ export function exportPosterSvg(
   const blob = new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.download = `AutoLayout-${state.aspectRatio.replace(':', 'x')}-${state.seed}.svg`;
+  link.download = `ala-${state.aspectRatio.replace(':', 'x')}-${state.seed}.svg`;
   link.href = url;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

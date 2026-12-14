@@ -95,7 +95,7 @@ function DecorMark({ decor }: { decor: LayoutDecor }) {
           fontFamily='"Alex Brush", "Cormorant Garamond", cursive'
           fontStyle="italic"
         >
-          {label || 'AutoLayout Studio'}
+          {label || 'ala studio'}
         </text>
       </g>
     );
@@ -107,7 +107,7 @@ function DecorMark({ decor }: { decor: LayoutDecor }) {
         STRUCTURE MEETS CHANCE
       </text>
       <text x={0} y={28} fontSize={18} fontFamily='"Bebas Neue", "Oswald", sans-serif' letterSpacing={1.8}>
-        {label || 'AUTOLAYOUT'}
+        {label || 'ALA STUDIO'}
       </text>
       <text x={0} y={39} fontSize={7.5} fontFamily='"IBM Plex Mono", monospace' letterSpacing={1} opacity={0.68}>
         Edition · 1.0
@@ -654,6 +654,7 @@ interface PosterCanvasProps {
   state: AutoLayoutState;
   layout: GeneratedLayout;
   imageUrl: string | null;
+  showRulers: boolean;
   selectedBlockId: string | null;
   onSelectBlock: (id: string | null) => void;
   onUpdateTextOverride: (blockId: string, patch: Partial<CustomTextOverride>) => void;
@@ -664,6 +665,7 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
   state,
   layout,
   imageUrl,
+  showRulers,
   selectedBlockId,
   onSelectBlock,
   onUpdateTextOverride,
@@ -672,14 +674,15 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [stageSize, setStageSize] = useState({ w: 860, h: 740 });
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const update = () => {
       setStageSize({
-        w: Math.max(260, el.clientWidth - 52),
-        h: Math.max(260, el.clientHeight - 52),
+        w: Math.max(260, el.clientWidth - 76),
+        h: Math.max(260, el.clientHeight - 86),
       });
     };
     update();
@@ -691,11 +694,22 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
   const fitScale = Math.min(stageSize.w / layout.width, stageSize.h / layout.height, 1);
   const displayScale = fitScale * (state.zoom / 100);
 
+  const rulerTicksH = Array.from({ length: 24 }, (_, i) => i * 100);
+  const rulerTicksV = Array.from({ length: 18 }, (_, i) => i * 100);
+
   return (
     <div
       ref={viewportRef}
-      className={`poster-stage-viewport ${isDraggingOver ? 'drag-active' : ''}`}
+      className={`poster-stage-viewport ${showRulers ? 'with-rulers' : ''} ${
+        isDraggingOver ? 'drag-active' : ''
+      }`}
       onClick={() => onSelectBlock(null)}
+      onMouseMove={(e) => {
+        if (!showRulers || !viewportRef.current) return;
+        const rect = viewportRef.current.getBoundingClientRect();
+        setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+      }}
+      onMouseLeave={() => setCursorPos(null)}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingOver(true);
@@ -710,17 +724,52 @@ export const PosterCanvas: React.FC<PosterCanvasProps> = ({
         }
       }}
     >
-      <PosterSurface
-        state={state}
-        layout={layout}
-        imageUrl={imageUrl}
-        scale={displayScale}
-        interactive
-        selectedBlockId={selectedBlockId}
-        onSelectBlock={onSelectBlock}
-        onUpdateTextOverride={onUpdateTextOverride}
-        idPrefix="stage"
-      />
+      {/* PS/AI/CDR Pixel Rulers */}
+      {showRulers && (
+        <>
+          <div className="ruler-corner">px</div>
+          <div className="ruler-h">
+            {rulerTicksH.map((t) => (
+              <div key={t} className="ruler-tick-h" style={{ left: t }}>
+                <span>{t}</span>
+              </div>
+            ))}
+            {cursorPos && (
+              <div className="ruler-marker-h" style={{ left: Math.max(0, cursorPos.x - 18) }} />
+            )}
+          </div>
+          <div className="ruler-v">
+            {rulerTicksV.map((t) => (
+              <div key={t} className="ruler-tick-v" style={{ top: t }}>
+                <span>{t}</span>
+              </div>
+            ))}
+            {cursorPos && (
+              <div className="ruler-marker-v" style={{ top: Math.max(0, cursorPos.y - 18) }} />
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="artboard-assembly">
+        <div className="artboard-label">
+          <span>Artboard 01</span>
+          <span className="artboard-dim">
+            {layout.width} × {layout.height} px · {state.aspectRatio}
+          </span>
+        </div>
+        <PosterSurface
+          state={state}
+          layout={layout}
+          imageUrl={imageUrl}
+          scale={displayScale}
+          interactive
+          selectedBlockId={selectedBlockId}
+          onSelectBlock={onSelectBlock}
+          onUpdateTextOverride={onUpdateTextOverride}
+          idPrefix="stage"
+        />
+      </div>
 
       {isDraggingOver && (
         <div className="drop-overlay">

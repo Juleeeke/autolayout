@@ -150,7 +150,7 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
     large: [
       { eyebrow: 'C-05', headline: 'Quiet\nGeometry', support: 'IMPRESSION ONE' },
       { eyebrow: '01 / FORM STUDY', headline: 'Nothing\nWithout\nMeasure', support: 'Counting the signatures' },
-      { eyebrow: 'AUTOLAYOUT SYSTEM', headline: 'Leave\nThe\nLayout\nRoom', support: 'Structure meets chance' },
+      { eyebrow: 'ALA SYSTEM', headline: 'Leave\nThe\nLayout\nRoom', support: 'Structure meets chance' },
       { eyebrow: 'MEASURE · RATIO · ORDER', headline: 'NUMBERS SET PROPORTION\nTHE PAGE ANSWERS\nWITH A DIFFERENT RHYTHM', support: 'MATHEMATICAL GRID SYSTEM' },
       { eyebrow: 'EDITION 1.1', headline: 'TYPE\nMEETS\nGRID', support: 'RATIO AND SCALE' },
       { eyebrow: 'STUDIO ARCHIVE', headline: 'EXPORT\nIN\nONE\nCLICK', support: 'Mathematical Grid System' },
@@ -166,10 +166,10 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
       { eyebrow: 'MODULE 04', headline: 'STRUCTURAL\nVARIATIONS', support: 'PRESS AND KEEP' },
       { eyebrow: 'INDEX', headline: 'Form\nFollows\nthe\nMargin', support: 'INTERVAL AND MEANING' },
       { eyebrow: 'GRID LAB', headline: 'Drawn\nOrder', support: 'Keep the page' },
-      { eyebrow: 'SECTION B', headline: 'A\nNEW\nGRID\nEVERY\nDRAW', support: 'AutoLayout 1.0' },
+      { eyebrow: 'SECTION B', headline: 'A\nNEW\nGRID\nEVERY\nDRAW', support: 'ala Studio 1.0' },
     ],
     poetry: [
-      ['AutoLayout does not decide for you', 'it offers only a beginning', 'you lock what works for you', 'the next draw', 'evolves another world'],
+      ['ala does not decide for you', 'it offers only a beginning', 'you lock what works for you', 'the next draw', 'evolves another world'],
       ['Ink opens to draw', 'order quietly reshapes the grid', 'image finds its place', 'type settles in balance', 'the page becomes itself'],
       ['Every beginning deserves margin', 'structure holds the silence', 'chance shifts the weight', 'until the eye rests'],
       ['Grid is not a cage', 'it is a listening room', 'where proportion waits', 'for a single accidental turn'],
@@ -179,7 +179,7 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
     large: [
       { eyebrow: '序 · 01', headline: '版式灵\n感引擎', support: '抽一次 · 网格重排 · 偶然就到了' },
       { eyebrow: '结构研究', headline: '边距守\n住边界', support: '每一次开始，都值得被留白' },
-      { eyebrow: 'AUTOLAYOUT 1.0', headline: '给版式\n一点余地', support: '在秩序中发现偶然' },
+      { eyebrow: 'ALA · 1.0', headline: '给版式\n一点余地', support: '在秩序中发现偶然' },
       { eyebrow: '秩序 · 比例', headline: '结构之中\n自有偶然', support: '把版式、色彩、文字交给一次抽卡' },
       { eyebrow: '视觉诗学', headline: '留白呼吸\n文字发声', support: '图片落在格上，节奏自然生发' },
       { eyebrow: '实验版式', headline: '网格重排\n瞬间成页', support: '无需从零开始，直抵构图张力' },
@@ -189,7 +189,7 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
       { eyebrow: '注记 02', headline: '版式会自己说话', support: '余白 · 尺度 · 秩序' },
       { eyebrow: '模块 · 乙', headline: '抽一次\n网格重排\n偶然就到了', support: '结构即节奏' },
       { eyebrow: '留白', headline: '让眼睛\n有处安放', support: '静默的张力' },
-      { eyebrow: '尺度', headline: '字与格\n相互回应', support: 'AutoLayout Studio' },
+      { eyebrow: '尺度', headline: '字与格\n相互回应', support: 'ala studio' },
     ],
     poetry: [
       ['版式不是束缚', '它是容纳偶然的容器', '留白守住呼吸的边界', '下一次抽取', '便是另一个世界'],
@@ -201,7 +201,7 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
   'poetic-bi': {
     large: [
       { eyebrow: 'FINDING CHANCE IN STRUCTURE', headline: '边距守\n住边界', support: 'MARGIN AS BREATH · TYPE AS VOICE' },
-      { eyebrow: 'AUTOLAYOUT · 生成式版式引擎', headline: '版式灵\n感引擎', support: 'Every Click A New Page' },
+      { eyebrow: 'ALA · 生成式版式工作室', headline: '版式灵\n感引擎', support: 'Every Click A New Page' },
       { eyebrow: '01 / 秩序与偶然', headline: 'Quiet\n留白', support: '在结构中发现偶然' },
       { eyebrow: 'EDITION · 拾壹', headline: '给版式\n一点余地', support: 'LEAVE THE LAYOUT ROOM' },
       { eyebrow: 'TYPE MEETS GRID', headline: '网格与\n直觉之间', support: 'Mathematical Grid System' },
@@ -213,7 +213,7 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
       { eyebrow: 'RHYTHM', headline: '边界说', support: 'Keep the Page' },
     ],
     poetry: [
-      ['AutoLayout does not decide for you', '它只提供一个起点', '锁定你偏爱的基因', '下一次演化，便是另一个世界'],
+      ['ala does not decide for you', '它只提供一个起点', '锁定你偏爱的基因', '下一次演化，便是另一个世界'],
       ['每一次开始，都值得被留白', 'Margin as Breath', 'Type as Voice', 'Image as Pause'],
       ['结构是理性的骨架', 'Chance is the quiet spark', '在秩序与偶然的交界处', '看见新的版面语言'],
     ],
@@ -238,8 +238,8 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
 };
 
 export const UI_ACCENT_DOTS = [
-  { id: 'jade', hex: '#3CE09B', label: 'AutoLayout Jade' },
-  { id: 'cyan', hex: '#38BDF8', label: 'Atelier Cyan' },
-  { id: 'amber', hex: '#F59E0B', label: 'Studio Amber' },
-  { id: 'coral', hex: '#F46A55', label: 'Editorial Coral' },
+  { id: 'jade', hex: '#3CE09B', label: 'ala Jade' },
+  { id: 'blue', hex: '#4B9EFF', label: 'Adobe Blue' },
+  { id: 'amber', hex: '#F59E0B', label: 'Illustrator Amber' },
+  { id: 'coral', hex: '#F46A55', label: 'Coral Accent' },
 ];
