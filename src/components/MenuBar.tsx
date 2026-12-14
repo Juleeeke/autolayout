@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Check, LinkSimple } from '@phosphor-icons/react';
 import { AutoLayoutState, ViewMode } from '../types/autolayout';
 import { UI_ACCENT_DOTS } from '../data/presets';
+import { LivePulseDot } from './MotionPrimitives';
 
 interface MenuBarProps {
   state: AutoLayoutState;
@@ -215,7 +217,6 @@ export const MenuBar: React.FC<MenuBarProps> = ({
   return (
     <div ref={barRef} className="suite-menubar">
       <div className="menubar-left">
-        {/* Iconic PS/AI/CDR-style App Badge */}
         <button
           type="button"
           className="ala-app-tile"
@@ -238,44 +239,53 @@ export const MenuBar: React.FC<MenuBarProps> = ({
               >
                 {m.label}
               </button>
-              {openMenu === m.key && (
-                <div className="menu-dropdown">
-                  {m.items.map((it, idx) =>
-                    'divider' in it ? (
-                      <div key={idx} className="menu-sep" />
-                    ) : (
-                      <button
-                        key={it.label}
-                        type="button"
-                        className="menu-action"
-                        onClick={() => run(it.action)}
-                      >
-                        <span className="menu-check">{it.checked ? '✓' : ''}</span>
-                        <span className="menu-action-label">{it.label}</span>
-                        {it.shortcut && <span className="menu-shortcut">{it.shortcut}</span>}
-                      </button>
-                    )
-                  )}
-                </div>
-              )}
+              <AnimatePresence>
+                {openMenu === m.key && (
+                  <motion.div
+                    className="menu-dropdown liquid-glass"
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  >
+                    {m.items.map((it, idx) =>
+                      'divider' in it ? (
+                        <div key={idx} className="menu-sep" />
+                      ) : (
+                        <button
+                          key={it.label}
+                          type="button"
+                          className="menu-action"
+                          onClick={() => run(it.action)}
+                        >
+                          <span className="menu-check">
+                            {it.checked ? <Check size={11} weight="bold" /> : null}
+                          </span>
+                          <span className="menu-action-label">{it.label}</span>
+                          {it.shortcut && <span className="menu-shortcut">{it.shortcut}</span>}
+                        </button>
+                      )
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ))}
         </nav>
 
-        {/* Active Document Tab (PS / AI / CDR signature chrome) */}
         <div className="doc-tab-strip">
           <div className="doc-tab active">
-            <span className="doc-tab-dot" />
+            <LivePulseDot />
             <span>
-              ala-{state.seed}.ala @ {state.zoom}% ({state.aspectRatio}
-              {state.writingDirection === 'vertical' ? ' · 竖排' : ''})
+              ala-{state.seed}.ala · {state.zoom}% · {state.aspectRatio}
+              {state.writingDirection === 'vertical' ? ' · 竖排' : ''}
             </span>
           </div>
         </div>
       </div>
 
       <div className="menubar-right">
-        <div className="accent-dots" title="Workspace Accent">
+        <div className="accent-dots" title="Calibrated Studio Accent">
           {UI_ACCENT_DOTS.map((dot) => (
             <button
               key={dot.id}
@@ -288,7 +298,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
           ))}
         </div>
         <button type="button" className="menubar-mini-btn" onClick={onShareLink} title="Copy Seed URL">
-          <Link2 size={11} />
+          <LinkSimple size={12} weight="regular" />
           <span>Share</span>
         </button>
       </div>

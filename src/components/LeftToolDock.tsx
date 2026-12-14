@@ -1,18 +1,18 @@
 import React from 'react';
 import {
-  ArrowDownUp,
-  Grid,
-  Image as ImageIcon,
+  ArrowsDownUp,
+  Cursor,
+  GridFour,
+  Image,
   Moon,
-  MousePointer2,
   Ruler,
   Scissors,
   ShieldCheck,
   Shuffle,
-  Sparkles,
+  Sparkle,
   Sun,
-  Type,
-} from 'lucide-react';
+  TextT,
+} from '@phosphor-icons/react';
 import { AutoLayoutState, GridMode, ResolvedPalette } from '../types/autolayout';
 
 export type RightPanelTab = 'presets' | 'layers' | 'type' | 'color';
@@ -58,7 +58,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={() => onPatchState({ unlockText: !state.unlockText, viewMode: 'single' })}
           title="Select & Move Tool (V) — Unlock direct canvas editing"
         >
-          <MousePointer2 size={15} />
+          <Cursor size={16} weight="regular" />
           <span className="tool-key">V</span>
         </button>
 
@@ -71,7 +71,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           }}
           title="Type Tool (T) — Edit typography & rhythm"
         >
-          <Type size={15} />
+          <TextT size={16} weight="regular" />
           <span className="tool-key">T</span>
         </button>
 
@@ -85,7 +85,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           }
           title="Vertical CJK Type Toggle (横排 / 竖排)"
         >
-          <ArrowDownUp size={15} />
+          <ArrowsDownUp size={16} weight="regular" />
         </button>
       </div>
 
@@ -98,7 +98,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={cycleGridMode}
           title={`Grid Structure Tool (G) — Current: ${state.gridMode}`}
         >
-          <Grid size={15} />
+          <GridFour size={16} weight="regular" />
           <span className="tool-key">G</span>
         </button>
 
@@ -113,7 +113,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           }
           title="Slice Knife Tool (C) — Toggle Random Slice Bands"
         >
-          <Scissors size={15} />
+          <Scissors size={16} weight="regular" />
           <span className="tool-key">C</span>
         </button>
 
@@ -123,7 +123,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={onOpenImageModal}
           title="Image Frame Tool (I) — Artwork gallery & local photo upload"
         >
-          <ImageIcon size={15} />
+          <Image size={16} weight="regular" />
           <span className="tool-key">I</span>
         </button>
       </div>
@@ -137,7 +137,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={onShakeFonts}
           title="Shake Typography Tool (S) — Shuffle fonts & rhythm"
         >
-          <Shuffle size={15} />
+          <Shuffle size={16} weight="regular" />
           <span className="tool-key">S</span>
         </button>
 
@@ -147,7 +147,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={() => onPatchState({ experimentMode: !state.experimentMode })}
           title="Experiment Chaos Mode (X)"
         >
-          <Sparkles size={15} />
+          <Sparkle size={16} weight="regular" />
           <span className="tool-key">X</span>
         </button>
 
@@ -157,7 +157,7 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={() => onPatchState({ smartPhotoGuard: !state.smartPhotoGuard })}
           title="Smart Photo Guard (P) — Auto quiet-zone readability"
         >
-          <ShieldCheck size={15} />
+          <ShieldCheck size={16} weight="regular" />
           <span className="tool-key">P</span>
         </button>
 
@@ -167,12 +167,11 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           onClick={onToggleRulers}
           title="Toggle Pixel Rulers (R)"
         >
-          <Ruler size={15} />
+          <Ruler size={16} weight="regular" />
           <span className="tool-key">R</span>
         </button>
       </div>
 
-      {/* Bottom PS/AI Overlapping Ink & Base Color Chips + Theme Switch */}
       <div className="dock-bottom">
         <button
           type="button"
@@ -192,7 +191,11 @@ export const LeftToolDock: React.FC<LeftToolDockProps> = ({
           }
           title="Toggle Dark / Light Workspace"
         >
-          {state.uiTheme === 'dark' ? <Moon size={14} /> : <Sun size={14} />}
+          {state.uiTheme === 'dark' ? (
+            <Moon size={15} weight="regular" />
+          ) : (
+            <Sun size={15} weight="regular" />
+          )}
         </button>
       </div>
     </aside>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Star } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowsOutSimple, Star } from '@phosphor-icons/react';
 import { ArtworkItem, AutoLayoutState, PhotoSaliencyMap } from '../types/autolayout';
 import { generateLayout } from '../engine/layoutEngine';
 import { PosterSurface } from './PosterCanvas';
@@ -28,7 +29,10 @@ export const ContactSheetGrid: React.FC<ContactSheetGridProps> = ({
     const el = containerRef.current;
     if (!el) return;
     const update = () => {
-      setBoxSize({ w: Math.max(320, el.clientWidth - 40), h: Math.max(320, el.clientHeight - 40) });
+      setBoxSize({
+        w: Math.max(320, el.clientWidth - 40),
+        h: Math.max(320, el.clientHeight - 40),
+      });
     };
     update();
     const ro = new ResizeObserver(update);
@@ -66,11 +70,19 @@ export const ContactSheetGrid: React.FC<ContactSheetGridProps> = ({
             0.52
           );
           return (
-            <div
+            <motion.div
               key={`${item.state.seed}-${idx}`}
               className="contact-card"
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                type: 'spring',
+                stiffness: 320,
+                damping: 26,
+                delay: idx * 0.04,
+              }}
               onClick={() => onPromoteVariant(item.state)}
-              title="Click to open in full Single mode"
+              title="Click to open in Single Artboard"
             >
               <div className="contact-card-preview">
                 <PosterSurface
@@ -82,7 +94,9 @@ export const ContactSheetGrid: React.FC<ContactSheetGridProps> = ({
                 />
               </div>
               <div className="contact-card-bar">
-                <span className="contact-seed">#{String(idx + 1).padStart(2, '0')} · {item.state.seed}</span>
+                <span className="contact-seed">
+                  #{String(idx + 1).padStart(2, '0')} · {item.state.seed}
+                </span>
                 <div className="contact-card-actions">
                   <button
                     type="button"
@@ -91,9 +105,9 @@ export const ContactSheetGrid: React.FC<ContactSheetGridProps> = ({
                       e.stopPropagation();
                       onPinVariant(item.state);
                     }}
-                    title="Pin to Saved Board"
+                    title="Keep to Inspiration Board"
                   >
-                    <Star size={11} />
+                    <Star size={12} weight="regular" />
                   </button>
                   <button
                     type="button"
@@ -102,13 +116,13 @@ export const ContactSheetGrid: React.FC<ContactSheetGridProps> = ({
                       e.stopPropagation();
                       onPromoteVariant(item.state);
                     }}
-                    title="Open in Single Studio"
+                    title="Open in Single Artboard"
                   >
-                    <Maximize2 size={11} />
+                    <ArrowsOutSimple size={12} weight="regular" />
                   </button>
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

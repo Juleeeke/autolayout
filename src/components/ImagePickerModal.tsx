@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Image as ImageIcon, Upload, X } from 'lucide-react';
+import { Image, UploadSimple, X } from '@phosphor-icons/react';
 import { ArtworkItem } from '../types/autolayout';
 
 interface ImagePickerModalProps {
@@ -31,14 +31,14 @@ export const ImagePickerModal: React.FC<ImagePickerModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="image-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="image-modal liquid-glass" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-title-group">
-            <ImageIcon size={15} />
-            <span>Image & Palette Source · 图库与配色提取</span>
+            <Image size={16} weight="regular" />
+            <span>Image &amp; Palette Source · 图库与配色提取</span>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>
-            <X size={15} />
+            <X size={14} weight="regular" />
           </button>
         </div>
 
@@ -48,7 +48,7 @@ export const ImagePickerModal: React.FC<ImagePickerModalProps> = ({
             className="modal-upload-btn"
             onClick={() => fileRef.current?.click()}
           >
-            <Upload size={13} />
+            <UploadSimple size={14} weight="bold" />
             <span>Upload Local Image / 上传本地图片</span>
           </button>
           <input
@@ -78,7 +78,7 @@ export const ImagePickerModal: React.FC<ImagePickerModalProps> = ({
             <img src={customImageUrl} alt="Uploaded custom" />
             <div className="custom-upload-info">
               <div className="custom-upload-name">Custom Uploaded Photo</div>
-              <div className="custom-upload-sub">Colors automatically extracted to Tone bar</div>
+              <div className="custom-upload-sub">Colors automatically extracted to Color panel</div>
             </div>
           </div>
         )}

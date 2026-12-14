@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Layers, X } from 'lucide-react';
+import { DownloadSimple, Stack, X } from '@phosphor-icons/react';
 import { AspectRatioKey, AutoLayoutState, PhotoSaliencyMap } from '../types/autolayout';
 import { generateLayout } from '../engine/layoutEngine';
 import { exportPosterPng } from '../utils/exporter';
@@ -46,7 +46,7 @@ export const CampaignKitModal: React.FC<CampaignKitModalProps> = ({
     const it = items[idx];
     if (!it) return;
     await exportPosterPng(it.state, it.layout, imageUrl, 2);
-    onNotify(`Exported ${it.ratio} PNG (2×)`);
+    onNotify(`Exported ala ${it.ratio} PNG (2×)`);
   };
 
   const handleExportAll = async () => {
@@ -56,19 +56,19 @@ export const CampaignKitModal: React.FC<CampaignKitModalProps> = ({
       await new Promise((r) => setTimeout(r, 240));
     }
     setExportingAll(false);
-    onNotify('Exported all 4 Campaign Kit formats (2× PNG)');
+    onNotify('Exported all 4 ala Campaign Kit formats (2× PNG)');
   };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="kit-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="kit-modal liquid-glass" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div className="modal-title-group">
-            <Layers size={15} />
+            <Stack size={16} weight="regular" />
             <span>Campaign Kit · 一键多尺寸自适应延展 (Seed #{state.seed})</span>
           </div>
           <button type="button" className="modal-close" onClick={onClose}>
-            <X size={15} />
+            <X size={14} weight="regular" />
           </button>
         </div>
 
@@ -96,7 +96,7 @@ export const CampaignKitModal: React.FC<CampaignKitModalProps> = ({
                     className="kit-dl-btn"
                     onClick={() => handleExportOne(idx)}
                   >
-                    <Download size={12} />
+                    <DownloadSimple size={12} weight="regular" />
                     <span>PNG</span>
                   </button>
                 </div>
@@ -114,7 +114,7 @@ export const CampaignKitModal: React.FC<CampaignKitModalProps> = ({
             disabled={exportingAll}
             onClick={handleExportAll}
           >
-            <Download size={13} />
+            <DownloadSimple size={14} weight="bold" />
             <span>{exportingAll ? 'Exporting 4 files...' : 'Batch Export All 4 PNGs (2×)'}</span>
           </button>
         </div>

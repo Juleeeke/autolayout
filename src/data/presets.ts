@@ -238,8 +238,8 @@ export const TEXT_LIBRARIES: Record<Exclude<TextLibraryKey, 'custom'>, CopyGroup
 };
 
 export const UI_ACCENT_DOTS = [
-  { id: 'jade', hex: '#3CE09B', label: 'ala Jade' },
-  { id: 'blue', hex: '#4B9EFF', label: 'Adobe Blue' },
-  { id: 'amber', hex: '#F59E0B', label: 'Illustrator Amber' },
-  { id: 'coral', hex: '#F46A55', label: 'Coral Accent' },
+  { id: 'viridian', hex: '#34A87E', label: 'Viridian Jade' },
+  { id: 'steel', hex: '#4E86C6', label: 'Atelier Cobalt' },
+  { id: 'ochre', hex: '#C68B46', label: 'Architectural Ochre' },
+  { id: 'terracotta', hex: '#C66152', label: 'Muted Terracotta' },
 ];

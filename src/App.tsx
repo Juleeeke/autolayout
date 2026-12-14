@@ -34,6 +34,7 @@ import { SavedBoardTray } from './components/SavedBoardTray';
 import { SidebarInspector } from './components/SidebarInspector';
 import { ImagePickerModal } from './components/ImagePickerModal';
 import { CampaignKitModal } from './components/CampaignKitModal';
+import { DynamicIslandToast } from './components/MotionPrimitives';
 
 const STORAGE_PRESETS_KEY = 'ala_custom_presets_v1';
 const STORAGE_SAVED_KEY = 'ala_saved_cards_v1';
@@ -130,7 +131,7 @@ function createInitialState(initialArtworks: ArtworkItem[]): AutoLayoutState {
     viewMode: 'single',
     unlockText: false,
     uiTheme: 'dark',
-    uiAccent: '#3CE09B',
+    uiAccent: '#34A87E',
 
     geneLocks: {
       structure: false,
@@ -793,6 +794,8 @@ export const App: React.FC = () => {
       className={`ala-suite theme-${state.uiTheme}`}
       style={{ '--accent': state.uiAccent } as React.CSSProperties}
     >
+      {/* Fixed pointer-events-none subtle editorial grain overlay (Taste Skill Guardrail) */}
+      <div className="studio-grain-overlay" aria-hidden="true" />
       {/* Hidden Global Local Font File Input */}
       <input
         ref={fontInputRef}
@@ -880,7 +883,7 @@ export const App: React.FC = () => {
             />
           )}
 
-          {toast && <div className="al-toast">{toast}</div>}
+          <DynamicIslandToast message={toast} />
         </main>
 
         <SidebarInspector

@@ -1,24 +1,25 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
+  ArrowCounterClockwise,
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
+  CaretDown,
+  CaretUp,
   Eye,
-  EyeOff,
-  FileCode2,
-  Image as ImageIcon,
-  Layers,
-  Lock,
+  EyeSlash,
+  FileCode,
+  Image,
+  LockSimple,
+  LockSimpleOpen,
   Palette,
-  RotateCcw,
   Shuffle,
   SlidersHorizontal,
-  Trash2,
-  Type,
-  Unlock,
-  Upload,
-} from 'lucide-react';
+  Stack,
+  TextT,
+  Trash,
+  UploadSimple,
+} from '@phosphor-icons/react';
 import {
   AlignMode,
   AutoLayoutState,
@@ -36,6 +37,7 @@ import {
 import { EN_FONTS, ZH_FONTS } from '../data/presets';
 import { TONE_SWATCHES } from '../utils/color';
 import { RightPanelTab } from './LeftToolDock';
+import { MagneticAlaButton } from './MotionPrimitives';
 
 interface SidebarInspectorProps {
   state: AutoLayoutState;
@@ -63,7 +65,6 @@ interface SidebarInspectorProps {
   onResetTextOverrides: () => void;
 }
 
-/** True top-to-bottom z-index Photoshop/Illustrator Layer Stack */
 const LAYER_STACK_ROWS: Array<{
   key: keyof LayerVisibility;
   name: string;
@@ -89,6 +90,17 @@ const GENE_LOCK_ITEMS: Array<{ key: keyof GeneLocks; label: string; tip: string 
   { key: 'typography', label: '字体', tip: 'Lock fonts & rhythm' },
   { key: 'image', label: '图片', tip: 'Lock image & framing' },
   { key: 'copy', label: '文案', tip: 'Lock copy & poetry' },
+];
+
+const TAB_ITEMS: Array<{
+  id: RightPanelTab;
+  label: string;
+  Icon: React.ComponentType<{ size?: number; weight?: 'regular' | 'bold' | 'fill' }>;
+}> = [
+  { id: 'presets', label: 'Presets', Icon: SlidersHorizontal },
+  { id: 'layers', label: 'Layers', Icon: Stack },
+  { id: 'type', label: 'Type', Icon: TextT },
+  { id: 'color', label: 'Color', Icon: Palette },
 ];
 
 export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
@@ -117,7 +129,6 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
   onResetTextOverrides,
 }) => {
   const [presetsExpanded, setPresetsExpanded] = useState(false);
-  const [isDrawingPulse, setIsDrawingPulse] = useState(false);
 
   const filteredPresets = presets.filter((p) => p.lang === state.presetLang);
   const visiblePresets = presetsExpanded ? filteredPresets : filteredPresets.slice(0, 20);
@@ -125,12 +136,6 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
 
   const activeRoleSettings = state.fontRoles[state.activeFontRole];
   const baseFontOptions = state.fontEditLang === 'zh' ? ZH_FONTS : EN_FONTS;
-
-  const triggerDraw = () => {
-    setIsDrawingPulse(true);
-    onDraw();
-    setTimeout(() => setIsDrawingPulse(false), 180);
-  };
 
   const toggleLayer = (key: keyof LayerVisibility) => {
     onPatchState({
@@ -146,20 +151,10 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
 
   return (
     <aside className="right-panel-bay">
-      {/* Pinned Top Action Dock: ala! Hero Trigger + Gene Locks */}
+      {/* Pinned Top Action Dock: Magnetic ala. Keycap + Gene Locks */}
       <div className="panel-bay-hero">
         <div className="ala-trigger-row">
-          <button
-            type="button"
-            className={`ala-draw-btn ${isDrawingPulse ? 'pulsing' : ''}`}
-            onClick={triggerDraw}
-            title="ala! — Roll a new composition respecting active Gene Locks (Space)"
-          >
-            <span className="ala-wordmark">
-              ala<span className="ala-dot">.</span>
-            </span>
-            <span className="ala-tag">DRAW · SPACE</span>
-          </button>
+          <MagneticAlaButton onClick={onDraw} />
 
           <div className="hero-hist-col">
             <button
@@ -169,7 +164,7 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               onClick={onUndo}
               title={`Undo (${historyIndex + 1}/${historyLength})`}
             >
-              <ArrowLeft size={12} />
+              <ArrowLeft size={12} weight="regular" />
             </button>
             <button
               type="button"
@@ -178,12 +173,11 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               onClick={onRedo}
               title="Redo"
             >
-              <ArrowRight size={12} />
+              <ArrowRight size={12} weight="regular" />
             </button>
           </div>
         </div>
 
-        {/* 5-Gene Lock Bar */}
         <div className="gene-lock-bar">
           {GENE_LOCK_ITEMS.map((g) => {
             const locked = state.geneLocks[g.key];
@@ -195,7 +189,11 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                 onClick={() => toggleGeneLock(g.key)}
                 title={g.tip}
               >
-                {locked ? <Lock size={9} /> : <Unlock size={9} />}
+                {locked ? (
+                  <LockSimple size={10} weight="fill" />
+                ) : (
+                  <LockSimpleOpen size={10} weight="regular" />
+                )}
                 <span>{g.label}</span>
               </button>
             );
@@ -203,58 +201,41 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
         </div>
       </div>
 
-      {/* PS/AI/CDR Docked Studio Tab Strip */}
+      {/* Docked Studio Tab Strip with Framer Motion Spring Indicator */}
       <div className="panel-tabs-bar" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'presets'}
-          className={`panel-tab ${activeTab === 'presets' ? 'active' : ''}`}
-          onClick={() => onSetActiveTab('presets')}
-        >
-          <SlidersHorizontal size={11} />
-          <span>Presets</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'layers'}
-          className={`panel-tab ${activeTab === 'layers' ? 'active' : ''}`}
-          onClick={() => onSetActiveTab('layers')}
-        >
-          <Layers size={11} />
-          <span>Layers</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'type'}
-          className={`panel-tab ${activeTab === 'type' ? 'active' : ''}`}
-          onClick={() => onSetActiveTab('type')}
-        >
-          <Type size={11} />
-          <span>Type</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'color'}
-          className={`panel-tab ${activeTab === 'color' ? 'active' : ''}`}
-          onClick={() => onSetActiveTab('color')}
-        >
-          <Palette size={11} />
-          <span>Color</span>
-        </button>
+        {TAB_ITEMS.map(({ id, label, Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`panel-tab ${isActive ? 'active' : ''}`}
+              onClick={() => onSetActiveTab(id)}
+            >
+              <Icon size={12} weight="regular" />
+              <span>{label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId="panel-tab-indicator"
+                  className="panel-tab-underline"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Scrollable Active Tab Body */}
+      {/* Hairline-Divided Cockpit Mode Body (Zero Nested Card Boxes) */}
       <div className="panel-bay-scroll">
         {/* ================= TAB 1: PRESETS ================= */}
         {activeTab === 'presets' && (
           <>
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Style Presets · 风格预设</span>
+                <span className="section-title">STYLE PRESETS</span>
                 <div className="preset-actions">
                   <button type="button" className="mini-action-btn" onClick={onSavePreset}>
                     Save as
@@ -316,7 +297,7 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                           }}
                           title="Delete custom preset"
                         >
-                          <Trash2 size={9} />
+                          <Trash size={9} weight="regular" />
                         </button>
                       )}
                     </div>
@@ -332,21 +313,20 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                 >
                   {presetsExpanded ? (
                     <>
-                      <ChevronUp size={11} /> Collapse
+                      <CaretUp size={11} weight="regular" /> Collapse
                     </>
                   ) : (
                     <>
-                      <ChevronDown size={11} /> + Expand ({filteredPresets.length})
+                      <CaretDown size={11} weight="regular" /> Expand all ({filteredPresets.length})
                     </>
                   )}
                 </button>
               )}
             </section>
 
-            {/* Quick Generative Modifiers */}
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Engine Modes · 生成模式</span>
+                <span className="section-title">ENGINE MODES</span>
               </div>
               <div className="mode-checks-stack">
                 <label className="check-item">
@@ -355,7 +335,7 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                     checked={state.experimentMode}
                     onChange={(e) => onPatchState({ experimentMode: e.target.checked })}
                   />
-                  <span>Experiment mode（大胆斜轴与高反差实验）</span>
+                  <span>Experiment mode（斜轴与高反差实验）</span>
                 </label>
                 <label className="check-item">
                   <input
@@ -376,31 +356,30 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                     checked={state.smartPhotoGuard}
                     onChange={(e) => onPatchState({ smartPhotoGuard: e.target.checked })}
                   />
-                  <span>Photo guard（自动避让画面高纹理区域）</span>
+                  <span>Photo guard（自动避让画面高纹理区）</span>
                 </label>
               </div>
             </section>
 
-            {/* Quick Actions */}
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Quick Studio Actions</span>
+                <span className="section-title">QUICK ACTIONS</span>
               </div>
               <div className="quick-actions-grid">
                 <button type="button" className="util-btn" onClick={onShakeFonts}>
-                  <Shuffle size={12} />
+                  <Shuffle size={12} weight="regular" />
                   <span>Shake Fonts</span>
                 </button>
                 <button type="button" className="util-btn" onClick={onOpenImageModal}>
-                  <ImageIcon size={12} />
+                  <Image size={12} weight="regular" />
                   <span>Artwork / Photo</span>
                 </button>
                 <button type="button" className="util-btn" onClick={onExportSvg}>
-                  <FileCode2 size={12} />
+                  <FileCode size={12} weight="regular" />
                   <span>Export SVG</span>
                 </button>
                 <button type="button" className="util-btn" onClick={onResetTextOverrides}>
-                  <RotateCcw size={12} />
+                  <ArrowCounterClockwise size={12} weight="regular" />
                   <span>Reset Edits</span>
                 </button>
               </div>
@@ -411,11 +390,11 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
         {/* ================= TAB 2: PS-STYLE LAYERS + GRID + TUNE ================= */}
         {activeTab === 'layers' && (
           <>
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Layers · 图层栈</span>
+                <span className="section-title">LAYER STACK</span>
                 <span className="card-readout">
-                  {Object.values(state.layers).filter(Boolean).length}/11 ON
+                  {Object.values(state.layers).filter(Boolean).length}/11
                 </span>
               </div>
 
@@ -433,7 +412,11 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                         className="ps-eye-btn"
                         aria-label={`Toggle ${row.name}`}
                       >
-                        {visible ? <Eye size={12} /> : <EyeOff size={12} />}
+                        {visible ? (
+                          <Eye size={13} weight="regular" />
+                        ) : (
+                          <EyeSlash size={13} weight="regular" />
+                        )}
                       </button>
                       <span className="ps-layer-thumb">{row.glyph}</span>
                       <span className="ps-layer-name">
@@ -447,10 +430,10 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               </div>
             </section>
 
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Grid &amp; Structure · 网格系统</span>
-                <span className="card-readout">Intensity {state.gridIntensity.toFixed(1)}</span>
+                <span className="section-title">GRID &amp; STRUCTURE</span>
+                <span className="card-readout">{state.gridIntensity.toFixed(1)}</span>
               </div>
 
               <div className="slider-row single">
@@ -516,9 +499,9 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               </div>
             </section>
 
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Canvas Tune · 画面调色</span>
+                <span className="section-title">CANVAS TUNE</span>
                 <button
                   type="button"
                   className="card-reset"
@@ -581,30 +564,30 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
           </>
         )}
 
-        {/* ================= TAB 3: AI/PS CHARACTER & PARAGRAPH (TYPE) ================= */}
+        {/* ================= TAB 3: CHARACTER & PARAGRAPH (TYPE) ================= */}
         {activeTab === 'type' && (
           <>
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Character · 字符与字体</span>
+                <span className="section-title">CHARACTER</span>
                 <button
                   type="button"
                   className="card-reset"
                   onClick={onTriggerLocalFont}
                   title="Import local .ttf / .otf / .woff2 font"
                 >
-                  <Upload size={10} style={{ marginRight: 3 }} />
+                  <UploadSimple size={11} weight="regular" style={{ marginRight: 3 }} />
                   导入字体
                 </button>
               </div>
 
               <button type="button" className="shake-btn" onClick={onShakeFonts}>
-                <Shuffle size={12} />
+                <Shuffle size={12} weight="bold" />
                 <span>Shake Fonts &amp; Rhythm (S)</span>
               </button>
 
               <div className="select-row" style={{ marginTop: 4 }}>
-                <span className="sl-label">Text library</span>
+                <span className="sl-label">Library</span>
                 <select
                   value={state.textLibrary}
                   onChange={(e) => onPatchState({ textLibrary: e.target.value as TextLibraryKey })}
@@ -795,10 +778,9 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               </div>
             </section>
 
-            {/* Paragraph & Title Group Rhythm */}
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Paragraph &amp; Groups · 段落组</span>
+                <span className="section-title">PARAGRAPH &amp; RHYTHM</span>
                 <span className="card-readout">
                   {state.largeGroupCount + state.smallGroupCount} 组
                 </span>
@@ -911,9 +893,7 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                 ))}
               </div>
 
-              <div className="rhythm-heading">RHYTHM &amp; DASH · 节奏控制</div>
-
-              <div className="slider-row">
+              <div className="slider-row" style={{ marginTop: 4 }}>
                 <span className="sl-label">Title gap</span>
                 <input
                   type="range"
@@ -970,9 +950,9 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
         {/* ================= TAB 4: AI/CDR COLOR SWATCHES & HARMONY ================= */}
         {activeTab === 'color' && (
           <>
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Swatches · 画廊色板</span>
+                <span className="section-title">SWATCHES · 画廊色板</span>
               </div>
 
               <div className="cdr-swatch-grid">
@@ -999,15 +979,15 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
                 <span>Custom Base Color · 自定义底色</span>
                 <input
                   type="color"
-                  value={state.customToneHex ?? '#3CE09B'}
+                  value={state.customToneHex ?? '#34A87E'}
                   onChange={(e) => onPatchState({ customToneHex: e.target.value })}
                 />
               </label>
             </section>
 
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Extracted Palette · 图像提色</span>
+                <span className="section-title">EXTRACTED PALETTE</span>
                 <button type="button" className="card-reset" onClick={onOpenImageModal}>
                   Change Photo
                 </button>
@@ -1029,9 +1009,9 @@ export const SidebarInspector: React.FC<SidebarInspectorProps> = ({
               </div>
             </section>
 
-            <section className="studio-section">
+            <section className="cockpit-group">
               <div className="section-head">
-                <span className="section-title">Color Harmony · 配色法则</span>
+                <span className="section-title">COLOR HARMONY</span>
               </div>
               <div className="segmented-3">
                 {(

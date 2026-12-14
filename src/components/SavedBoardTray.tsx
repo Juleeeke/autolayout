@@ -1,5 +1,5 @@
 import React from 'react';
-import { GitMerge, Minus, Plus, Star, Trash2 } from 'lucide-react';
+import { GitMerge, Minus, Plus, Star, Trash } from '@phosphor-icons/react';
 import { SavedCard } from '../types/autolayout';
 import { resolvePalette } from '../utils/color';
 
@@ -32,7 +32,6 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
 }) => {
   return (
     <footer className="suite-statusbar">
-      {/* Left PS/AI/CDR Status Telemetry: Zoom, Document Size, Seed */}
       <div className="status-left">
         <div className="status-zoom">
           <button
@@ -41,7 +40,7 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
             onClick={() => onZoomChange(Math.max(40, zoom - 10))}
             title="Zoom out"
           >
-            <Minus size={10} />
+            <Minus size={11} weight="regular" />
           </button>
           <button
             type="button"
@@ -57,7 +56,7 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
             onClick={() => onZoomChange(Math.min(160, zoom + 10))}
             title="Zoom in"
           >
-            <Plus size={10} />
+            <Plus size={11} weight="regular" />
           </button>
         </div>
 
@@ -75,7 +74,6 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
         )}
       </div>
 
-      {/* Right Keep & Remix Inspiration Dock */}
       <div className="status-right">
         <button
           type="button"
@@ -83,7 +81,7 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
           onClick={onKeepCurrent}
           title="Keep current card to Inspiration Board (K)"
         >
-          <Star size={11} />
+          <Star size={12} weight="fill" />
           <span>Keep</span>
         </button>
 
@@ -127,7 +125,7 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
                     }}
                     title="杂交 Remix：采用此卡骨架 + 当前配色与字体"
                   >
-                    <GitMerge size={10} />
+                    <GitMerge size={11} weight="regular" />
                   </button>
                   <button
                     type="button"
@@ -138,7 +136,7 @@ export const SavedBoardTray: React.FC<SavedBoardTrayProps> = ({
                     }}
                     title="Remove"
                   >
-                    <Trash2 size={9} />
+                    <Trash size={10} weight="regular" />
                   </button>
                 </div>
               );

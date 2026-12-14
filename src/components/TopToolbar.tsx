@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
-  Download,
-  Grid2x2,
-  Grid3x3,
-  Layers,
-  Lock,
+  Export,
+  GridFour,
+  GridNine,
+  LockSimple,
+  LockSimpleOpen,
   Square,
-  Unlock,
-} from 'lucide-react';
+  Stack,
+} from '@phosphor-icons/react';
 import { AspectRatioKey, AutoLayoutState, GridMode, ViewMode } from '../types/autolayout';
 
 interface TopToolbarProps {
@@ -19,6 +20,7 @@ interface TopToolbarProps {
 }
 
 const RATIOS: AspectRatioKey[] = ['3:4', '9:16', '1:1', '4:3', '16:9', '21:9'];
+const SPRING = { type: 'spring' as const, stiffness: 420, damping: 32 };
 
 export const TopToolbar: React.FC<TopToolbarProps> = ({
   state,
@@ -32,35 +34,36 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   return (
     <header className="control-strip">
       <div className="toolbar-left">
-        {/* View Mode: 1x / 4x / 9x */}
+        {/* View Mode with Framer Motion shared layoutId */}
         <div className="view-mode-group" title="Artboard View Mode">
-          <button
-            type="button"
-            className={`vm-btn ${state.viewMode === 'single' ? 'active' : ''}`}
-            onClick={() => onSwitchViewMode('single')}
-            title="Single Artboard (1)"
-          >
-            <Square size={11} />
-            <span>1×</span>
-          </button>
-          <button
-            type="button"
-            className={`vm-btn ${state.viewMode === 'grid-4' ? 'active' : ''}`}
-            onClick={() => onSwitchViewMode('grid-4')}
-            title="4-Up Contact Sheet (2)"
-          >
-            <Grid2x2 size={11} />
-            <span>4×</span>
-          </button>
-          <button
-            type="button"
-            className={`vm-btn ${state.viewMode === 'grid-9' ? 'active' : ''}`}
-            onClick={() => onSwitchViewMode('grid-9')}
-            title="9-Up Contact Sheet (3)"
-          >
-            <Grid3x3 size={11} />
-            <span>9×</span>
-          </button>
+          {(
+            [
+              { id: 'single', label: '1×', Icon: Square, tip: 'Single Artboard (1)' },
+              { id: 'grid-4', label: '4×', Icon: GridFour, tip: '4-Up Contact Sheet (2)' },
+              { id: 'grid-9', label: '9×', Icon: GridNine, tip: '9-Up Contact Sheet (3)' },
+            ] as const
+          ).map(({ id, label, Icon, tip }) => {
+            const active = state.viewMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`vm-btn ${active ? 'active' : ''}`}
+                onClick={() => onSwitchViewMode(id)}
+                title={tip}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="vm-active-pill"
+                    className="motion-pill-bg"
+                    transition={SPRING}
+                  />
+                )}
+                <Icon size={12} weight="regular" className="rel-z" />
+                <span className="rel-z">{label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <span className="tb-divider" />
@@ -91,7 +94,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
               +
             </button>
             {showCustomRatio && (
-              <div className="custom-ratio-popover">
+              <div className="custom-ratio-popover liquid-glass">
                 <div className="popover-title">Custom Ratio</div>
                 <div className="popover-row">
                   <input
@@ -133,7 +136,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <span className="tb-divider" />
 
-        {/* Quick Grid Structure Property Bar */}
+        {/* Grid Mode with shared layoutId */}
         <div className="strip-seg-group">
           <span className="strip-label">Grid</span>
           {(
@@ -142,36 +145,57 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
               { id: 'non-orthogonal', label: 'Non-O' },
               { id: 'math-curve', label: 'Curve' },
             ] as Array<{ id: GridMode; label: string }>
-          ).map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={`strip-pill ${state.gridMode === g.id ? 'active' : ''}`}
-              onClick={() => onPatchState({ gridMode: g.id })}
-            >
-              {g.label}
-            </button>
-          ))}
+          ).map((g) => {
+            const active = state.gridMode === g.id;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                className={`strip-pill ${active ? 'active' : ''}`}
+                onClick={() => onPatchState({ gridMode: g.id })}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="grid-mode-pill"
+                    className="motion-pill-bg"
+                    transition={SPRING}
+                  />
+                )}
+                <span className="rel-z">{g.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <span className="tb-divider" />
 
-        {/* Quick Writing Direction */}
+        {/* Writing Direction with shared layoutId */}
         <div className="strip-seg-group">
-          <button
-            type="button"
-            className={`strip-pill ${state.writingDirection === 'horizontal' ? 'active' : ''}`}
-            onClick={() => onPatchState({ writingDirection: 'horizontal' })}
-          >
-            横排
-          </button>
-          <button
-            type="button"
-            className={`strip-pill ${state.writingDirection === 'vertical' ? 'active' : ''}`}
-            onClick={() => onPatchState({ writingDirection: 'vertical' })}
-          >
-            竖排
-          </button>
+          {(
+            [
+              { id: 'horizontal', label: '横排' },
+              { id: 'vertical', label: '竖排' },
+            ] as const
+          ).map((d) => {
+            const active = state.writingDirection === d.id;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                className={`strip-pill ${active ? 'active' : ''}`}
+                onClick={() => onPatchState({ writingDirection: d.id })}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="dir-mode-pill"
+                    className="motion-pill-bg"
+                    transition={SPRING}
+                  />
+                )}
+                <span className="rel-z">{d.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <span className="tb-divider" />
@@ -183,7 +207,11 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           onClick={() => onPatchState({ unlockText: !state.unlockText, viewMode: 'single' })}
           title="Unlock direct text editing & dragging (V)"
         >
-          {state.unlockText ? <Unlock size={11} /> : <Lock size={11} />}
+          {state.unlockText ? (
+            <LockSimpleOpen size={12} weight="regular" />
+          ) : (
+            <LockSimple size={12} weight="regular" />
+          )}
           <span>{state.unlockText ? 'Unlocked' : 'Unlock text'}</span>
         </button>
       </div>
@@ -195,7 +223,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           onClick={onOpenKit}
           title="Campaign Kit: multi-ratio batch export"
         >
-          <Layers size={11} />
+          <Stack size={12} weight="regular" />
           <span>Kit</span>
         </button>
 
@@ -205,7 +233,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
           onClick={onExportPng}
           title="Export high-res 2x PNG (E)"
         >
-          <Download size={11} />
+          <Export size={12} weight="bold" />
           <span>Export</span>
         </button>
       </div>
